@@ -23,7 +23,7 @@ import math
 #################
 
 def createTeam(firstIndex, secondIndex, isRed,
-               first = 'MCTSChaserAgent', second = 'MCTSChaserAgent'):
+               first = 'MCTSChaserAgent', second = 'HeuristicOffenseAgent'):
   """
   This function should return a list of two agents that will form the
   team, initialized using firstIndex and secondIndex as their agent
@@ -113,3 +113,91 @@ class MCTSChaserAgent(MCTSAgent):
         successorPositions = [(state.generateSuccessor(self.index, action).getAgentPosition(self.index), action) for action in actions]
         bestAction = min(successorPositions, key=lambda x: self.getMazeDistance(x[0], self.patrolPoint))[1]
         return bestAction
+
+# heuristic offensive agent
+# TODO: 
+# - improve on the heuristic
+# - add a defensive agent
+# - create MCTS version of both offensive and defensive agents
+class HeuristicOffenseAgent(CaptureAgent):
+    def registerInitialState(self, gameState: GameState):
+        CaptureAgent.registerInitialState(self, gameState)
+        self.start = gameState.getAgentPosition(self.index)
+
+    # taken from baselineTeam.py
+    def getSuccessor(self, gameState, action):
+        """
+        Finds the next successor which is a grid position (location tuple).
+        """
+        successor = gameState.generateSuccessor(self.index, action)
+        pos = successor.getAgentState(self.index).getPosition()
+        if pos != util.nearestPoint(pos):
+            # Only half a grid position was covered
+            return successor.generateSuccessor(self.index, action)
+        else:
+            return successor
+
+    def chooseAction(self, gameState: GameState):
+        actions = gameState.getLegalActions(self.index)
+        bestAction = None
+        bestScore = float('-inf')
+        for action in actions:
+            successor = self.getSuccessor(gameState, action)
+            score = self.evaluateState(successor)
+            if score > bestScore:
+                bestScore = score
+                bestAction = action
+        return bestAction
+
+    def evaluateState(self, state: GameState):
+        features = self.getFeatures(state)
+        weights = self.getWeights(state)
+        return features * weights
+
+    # similar to baselineTeam.py but with enemy evasion/dead-end detection and 
+    # a mechanism to score when numCarrying > 0. However the since we only look 1 step ahead
+    # the agent seems to often just "tries to hide" from enemy agents. Since its greedy
+    # ----
+    # Works by mainaining wanted and unwanted features and weights for each feature and computing
+    # a sum of the product of the features and weights
+    def getFeatures(self, gameState):
+        features = util.Counter()
+        myPos = gameState.getAgentState(self.index).getPosition()
+        foodList = self.getFood(gameState).asList()
+        if len(foodList) > 0:
+            minDistance = min([self.getMazeDistance(myPos, food) for food in foodList])
+            features['distanceToFood'] = minDistance
+
+        features['successorScore'] = -len(foodList)
+
+        enemies = [gameState.getAgentState(i) for i in self.getOpponents(gameState)]
+        enemyDef = [a for a in enemies if not a.isPacman and a.getPosition() is not None]
+
+        if len(enemyDef) > 0:
+            dists = [self.getMazeDistance(myPos, a.getPosition()) for a in enemyDef]
+            features['distanceToEnemy'] = min(min(dists),4)
+
+        if len(gameState.getLegalActions(self.index)) == 1: # maybe should be <= 2
+            features['deadEnd'] = 1
+
+        midwidth = gameState.data.layout.width // 2
+        features['distanceToOwnSide'] = 99
+        for i in range(gameState.data.layout.height):
+            if not gameState.hasWall(midwidth, i):
+                features['distanceToOwnSide'] = min(features['distanceToOwnSide'], self.getMazeDistance(myPos, (midwidth, i)))
+
+        return features
+    
+    # currently tries to score whenever numCarrying > 0
+    def getWeights(self, gameState):
+        weights = {
+            'successorScore': 100,      # promotes scoring, not sure if needed when we have distanceToFood
+            'distanceToFood': -2,       # promotes getting closer to food
+            'distanceToEnemy': 4,       # promotes getting away from enemy
+            'distanceToOwnSide': 0,     # enforces moving to own side together with the if statement below
+            'deadEnd': -3               # promotes not entering dead ends
+        }
+        # not sure if this is allowed, but it seems to work
+        if gameState.getAgentState(self.index).numCarrying > 0:
+            weights['distanceToOwnSide'] = -10
+        return weights
