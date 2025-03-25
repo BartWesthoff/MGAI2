@@ -11,7 +11,8 @@
 # Student side autograding was added by Brad Miller, Nick Hay, and
 # Pieter Abbeel (pabbeel@cs.berkeley.edu).
 
-
+from heuristicAgent import HeuristicAgent
+from mctsAgent import MCTSAgent
 from captureAgents import CaptureAgent
 import random, time, util
 from game import Directions
@@ -40,7 +41,7 @@ def createTeam(firstIndex, secondIndex, isRed,
   """
 
   # The following line is an example only; feel free to change it.
-  return [eval(first)(firstIndex), eval(second)(secondIndex)]
+  return [HeuristicAgent(firstIndex), MCTSAgent(secondIndex)]
 
 ##########
 # Agents #
