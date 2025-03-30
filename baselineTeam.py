@@ -21,7 +21,6 @@
 # For more info, see http://inst.eecs.berkeley.edu/~cs188/sp09/pacman.html
 
 from captureAgents import CaptureAgent
-from myTeam import MCTSChaserAgent
 import distanceCalculator
 import random, time, util, sys
 from game import Directions
