@@ -27,15 +27,15 @@ def createTeam(firstIndex, secondIndex, isRed,
 # Agents #
 ##########
 class MCTSAgent3Base(CaptureAgent):
-    def __init__(self, index, timeForComputing=0.35):
+    def __init__(self, index, timeForComputing=0.35, use_rave=True, use_tuned=True, use_progressive_widening=True):
         super().__init__(index)
         self.index = index
         self.timeForComputing = timeForComputing
         self.explorationConstant = 1.5
         self.rave_const = 1.0
-        self.use_rave = True
-        self.use_tuned = True
-        self.use_progressive_widening = True
+        self.use_rave = use_rave
+        self.use_tuned = use_tuned
+        self.use_progressive_widening = use_progressive_widening
         self.depthLimit = 8
         self.heuristic = None  # To be defined in subclasses
 
