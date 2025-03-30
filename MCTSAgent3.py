@@ -3,8 +3,9 @@ import random, math
 import time
 # tried to follow the slides from the lecture with this implementation
 class MCTSAgent3(CaptureAgent):
-    def __init__(self, index, timeForComputing=.3):
-        from myTeam import HeuristicDefense, HeuristicOffense
+    def __init__(self, index, timeForComputing=.35):
+        from heuristicDefenseAgent import HeuristicDefense
+        from heuristicOffenseAgent import HeuristicOffense
         CaptureAgent.__init__(self, index)
         self.timeForComputing = timeForComputing
         # parameter tuning: lowered explorationconstant from 3.0 to 1.5 for better balance
@@ -17,7 +18,8 @@ class MCTSAgent3(CaptureAgent):
         self.index = index
         self.depthLimit = 8  # simulation depth limit
         # assign offense or defense heuristic based on agent index (even indices offense, odd defense)
-        self.heuristic = HeuristicOffense(self) if self.index % 2 == 0 else HeuristicDefense(self)
+        self.heuristic = HeuristicDefense(self) if  self.index in (0,1) else HeuristicOffense(self)
+
 
     def registerInitialState(self, gameState):
         """Initialize agent (distance calculator, etc.)"""
@@ -27,7 +29,7 @@ class MCTSAgent3(CaptureAgent):
         self.opponent_indices = self.getOpponents(gameState)
         self.start = gameState.getAgentPosition(self.index)
 
-    def getAction(self, gameState):
+    def chooseAction(self, gameState):
         return self.MCTSSearch(gameState, self.timeForComputing)
     
     def MCTSSearch(self, gameState, timeForComputing):
@@ -42,7 +44,6 @@ class MCTSAgent3(CaptureAgent):
             iter += 1
         
         print("Iterations: ", iter)
-
         return self.bestChild(root, 0).action
 
     
