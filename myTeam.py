@@ -56,7 +56,7 @@ class MCTSAgent3Base(CaptureAgent):
             self.backUp(node, reward, rollout_actions)
             iterations += 1
 
-        print(f"MCTS Iterations for agent {self.index}:", iterations)
+        #print(f"MCTS Iterations for agent {self.index}:", iterations)
         return self.bestChild(root, 0).action
 
     def treePolicy(self, node):

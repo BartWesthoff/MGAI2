@@ -21,7 +21,7 @@ from heuristicOffenseAgent import HeuristicOffenseAgent
 #################
 
 def createTeam(firstIndex, secondIndex, isRed,
-               first = 'HeuristicDefenseAgent', second = 'MCTSAgentOffense'):
+               first = 'HeuristicDefenseAgent', second = 'MCTSAgent3Offense'):
   """
   This function should return a list of two agents that will form the
   team, initialized using firstIndex and secondIndex as their agent
