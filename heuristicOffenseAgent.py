@@ -41,6 +41,8 @@ class HeuristicOffense():
             features['deadEnd'] = 1
 
         midwidth = gameState.data.layout.width // 2
+        if self.agent.red:
+            midwidth -= 1
 
         dist = 99
         for i in range(gameState.data.layout.height):

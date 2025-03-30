@@ -35,9 +35,11 @@ class HeuristicDefense():
         # idea here is to move towards the enemy as well as to the food that the enemy is targeting
         # important to note that we are assuming that the enemy is targeting the closest food
         foodList = self.agent.getFoodYouAreDefending(state).asList()
-        targetedFood = min(foodList, key=lambda x: self.agent.getMazeDistance(targetLocation, x))
-        features['distanceToTargetFood'] = self.agent.getMazeDistance(myPos, targetedFood)
-        
+        if len(foodList) > 0:
+            targetedFood = min(foodList, key=lambda x: self.agent.getMazeDistance(targetLocation, x))
+            features['distanceToTargetFood'] = self.agent.getMazeDistance(myPos, targetedFood)
+        else:
+            features['distanceToTargetFood'] = 0
         # measure closeness to enemy capsule for agent and enemy
         enemyCapsules = self.agent.getCapsulesYouAreDefending(state)
         features['distanceToCapsule'] = 1

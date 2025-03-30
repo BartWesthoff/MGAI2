@@ -3,7 +3,7 @@ import random, math
 import time
 # tried to follow the slides from the lecture with this implementation
 class MCTSAgent3(CaptureAgent):
-    def __init__(self, index, timeForComputing=.35):
+    def __init__(self, index, timeForComputing=.35, use_rave=True, use_tuned=True, use_progressive_widening=True):
         from heuristicDefenseAgent import HeuristicDefense
         from heuristicOffenseAgent import HeuristicOffense
         CaptureAgent.__init__(self, index)
@@ -12,14 +12,13 @@ class MCTSAgent3(CaptureAgent):
         self.explorationConstant = 1.5  # was 3.0
         # enable mcts enhancements
         self.rave_const = 1.0
-        self.use_rave = True
-        self.use_tuned = True
-        self.use_progressive_widening = True
+        self.use_rave = use_rave
+        self.use_tuned = use_tuned
+        self.use_progressive_widening = use_progressive_widening
         self.index = index
         self.depthLimit = 8  # simulation depth limit
         # assign offense or defense heuristic based on agent index (even indices offense, odd defense)
         self.heuristic = HeuristicDefense(self) if  self.index in (0,1) else HeuristicOffense(self)
-
 
     def registerInitialState(self, gameState):
         """Initialize agent (distance calculator, etc.)"""
@@ -43,7 +42,7 @@ class MCTSAgent3(CaptureAgent):
             self.backUp(node, reward, rollout_actions)
             iter += 1
         
-        print("Iterations: ", iter)
+        #print("Iterations: ", iter)
         return self.bestChild(root, 0).action
 
     
