@@ -11,22 +11,18 @@
 # Student side autograding was added by Brad Miller, Nick Hay, and
 # Pieter Abbeel (pabbeel@cs.berkeley.edu).
 
-from MCTSAgent3 import MCTSAgent3
-import random, time, util
-from game import Directions
-import game
-from capture import GameState
-import math
-
+from captureAgents import CaptureAgent
+from myTeam import MCTSAgent3Offense, MCTSAgent3Defense, MCTSChaserAgent3
 from heuristicDefenseAgent import HeuristicDefenseAgent
 from heuristicOffenseAgent import HeuristicOffenseAgent
+
 
 #################
 # Team creation #
 #################
 
 def createTeam(firstIndex, secondIndex, isRed,
-               first = 'MCTSAgent3', second = 'MCTSAgent3'):
+               first = 'MCTSAgent3Defense', second = 'MCTSAgent3Offense'):
   """
   This function should return a list of two agents that will form the
   team, initialized using firstIndex and secondIndex as their agent
