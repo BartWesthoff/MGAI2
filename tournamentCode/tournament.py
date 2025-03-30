@@ -94,6 +94,9 @@ matches = [
     (teams[3], teams[4]),
     (teams[3], teams[5]),
     (teams[3], teams[6]),
+    (teams[4], teams[5]),
+    (teams[4], teams[6]),
+    (teams[5], teams[6]),
 ]
 
 
